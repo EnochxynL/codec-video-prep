@@ -77,11 +77,20 @@ The cross test tooling lives in the companion adapter repository:
 
 ## Which upstream revision the wheel corresponds to
 
-The published wheel reports version 0.2.5, but its bitcost values match the 0.3.1
-sources exactly, not the 0.2.5 tag (`f6985da`). A build from the 0.2.5 tag gives
-different values (frame 0: 1224 vs 320) and different canvases.
+The published wheel is honestly versioned 0.2.5 and matches the source at
+`54bfd74` ("Fix BGR output buffer alignment"): its extension exports three
+`read_video_*` methods, and compiling that revision against the FFmpeg libraries
+in this tree reproduces the published binary on all 256 sampled frames
+(bitcost and pixels identical, including the 27 frames that differ from 0.3.1).
 
-This fork is therefore pinned at `181251f` (the 0.3.1 merge).
+The 0.2.5 *tag* (`f6985da`) predates that fix and is not what the wheel contains.
+Bitcost values are the same in 0.2.5 and 0.3.1 because the decoder patch did not
+change; the difference between versions is in `cv_reader_fast.cpp`.
+
+This fork is pinned at `181251f` (the 0.3.1 merge), whose reader fixes the
+slice-mode decode divergence while remaining byte-for-byte equivalent to the
+published binary in frame mode. Full evidence is in
+`magevl-codec-preprocess/docs/final-root-cause.md`.
 
 ## Reproduce
 
