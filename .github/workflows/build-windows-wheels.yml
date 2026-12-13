@@ -31,7 +31,7 @@ jobs:
             tar
 
       - name: Install build requirements
-        run: python -m pip install -U pip build "numpy<2.0"
+        run: python -m pip install -U pip setuptools wheel build "numpy<2.0"
 
       - name: Build wheel
         shell: msys2 {0}
