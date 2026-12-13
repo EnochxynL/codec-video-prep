@@ -8,6 +8,10 @@ export PATH="/mingw64/bin:/usr/bin:/bin:$PATH"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PYTHON="${PYTHON:-python}"
+# accept a windows path from the caller (e.g. GitHub Actions) inside the msys shell
+if command -v cygpath >/dev/null 2>&1 && [[ "$PYTHON" == *:* ]]; then
+  PYTHON="$(cygpath -u "$PYTHON")"
+fi
 OUT="${WHEELHOUSE:-$ROOT/wheelhouse_win}"
 
 bash "$ROOT/scripts/build_win_ffmpeg.sh"
