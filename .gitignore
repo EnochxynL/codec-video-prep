@@ -93,3 +93,8 @@ output/
 test_results/
 test_results_*/
 
+
+# windows build outputs
+*.pyd
+*.dll
+wheelhouse_win/
