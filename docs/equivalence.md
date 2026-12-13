@@ -37,12 +37,43 @@ Running the wheel twice with only `--thread_type` changed gives
 | readiness_sum_threshold | 366511.19 | 367665.47 |
 
 A build from this tree returns identical bitcost tables and identical pixels under
-both thread types, so its grouping does not change. The wheel's decoder therefore
-behaves differently under threading than a build from these sources; that difference
-has not been pinned down.
+both thread types, so its grouping does not change.
 
 Practical consequence: fix the thread type explicitly. This tree is verified for
 `thread_type=frame`.
+
+## Root cause of the slice divergence: the extension, not FFmpeg
+
+A cross test separated the two variables. The FFmpeg libraries were fixed to the
+published package's own libraries, and only the native extension differed: the
+package's prebuilt `cv_reader_fast` binary versus a build of this tree's
+`native/cv_reader_fast.cpp` against those same libraries. Instrumentation wrapped
+`cv_reader_fetch_bitcost` and hashed `mb_bit_cost` and `pixels` per frame.
+
+| Comparison | bitcost equal | pixels equal |
+|---|---|---|
+| this source + shared FFmpeg: slice vs frame | 256/256 | 256/256 |
+| this source + shared FFmpeg slice vs prebuilt slice | 229/256 (27 differ) | 229/256 (27 differ) |
+| this source + shared FFmpeg frame vs prebuilt frame | 256/256 | 256/256 |
+
+With identical FFmpeg libraries, replacing the prebuilt extension with a build from
+this source removes the 27-frame difference. The divergence is therefore in
+`cv_reader_fast.cpp`, not in FFmpeg. Both extensions agree in frame mode; only the
+prebuilt binary's slice path decodes those frames differently.
+
+Earlier explanations that attributed this to FFmpeg, or to a slice-to-frame
+fallback, were wrong. `tools/msys2/probe_threads.c` confirms this build switches
+the real thread type (`active_thread_type` 0x2 slice, 0x1 frame), so there is no
+fallback here.
+
+This source tree is the preferred reference: it matches the published package
+byte for byte in the verifiable frame mode and does not show its slice-mode decode
+divergence.
+
+The cross test tooling lives in the companion adapter repository:
+`magevl-codec-preprocess/debug/instr/` (`sitecustomize.py`, `build_wsl_ext.sh`,
+`cross_test.sh`, `compare_instr.py`). Full notes are in that repository's
+`docs/slice-vs-frame-instrumentation.md` and `docs/slice-divergence-root-cause.md`.
 
 ## Which upstream revision the wheel corresponds to
 
