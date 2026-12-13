@@ -47,7 +47,9 @@ if sys.platform == "win32":
             subprocess.check_call(cmd)
 
             # the extension loads these at runtime, they must sit next to it
-            mingw_bin = Path(os.environ.get("MINGW_BIN", r"C:\msys64\mingw64\bin"))
+            # derive the runtime dll directory from the compiler in use
+            cxx = shutil.which(os.environ.get("CXX", "g++")) or os.environ.get("CXX", "g++")
+            mingw_bin = Path(os.environ.get("MINGW_BIN") or Path(cxx).parent)
             for dll in sorted((ffmpeg_root / "bin").glob("*.dll")):
                 shutil.copy2(dll, out.parent)
             for name in ("libwinpthread-1", "libgcc_s_seh-1", "libstdc++-6",
