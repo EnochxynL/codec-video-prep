@@ -67,6 +67,35 @@ python -m pip install -e .
 codec-video-prep-doctor
 ```
 
+#### Windows (MSYS2)
+
+The Windows build uses the mingw64 toolchain from [MSYS2](https://www.msys2.org/).
+Install `mingw-w64-x86_64-toolchain`, `nasm`, `yasm`, `pkgconf`, `make` and `patch`
+from an MSYS2 MINGW64 shell, then:
+
+1. Build the patched FFmpeg shared libraries:
+
+   ```bash
+   bash scripts/build_win_ffmpeg.sh
+   ```
+
+2. Build and install the Python package. The extension is linked against the DLLs
+   in `build_ffmpeg_install/` and the runtime DLLs are copied next to it:
+
+   ```bash
+   python -m pip install --no-build-isolation .
+   codec-video-prep-doctor
+   ```
+
+   `--no-build-isolation` is needed when the runtime numpy is 2.x, because
+   `pyproject.toml` pins `numpy<2.0` for isolated builds.
+
+To build a wheel instead of installing:
+
+```bash
+PYTHON=python bash scripts/build_win_wheel.sh
+```
+
 ---
 
 ## CLI Usage (`codec-video-prep`)
