@@ -70,3 +70,12 @@ cv-preinfer --video clip60.mp4 --out_dir out \
 
 The reference side was produced by installing the wheel in WSL and running the same
 command with `/mnt/d/...` paths.
+
+## Build notes
+
+- Build the patched ffmpeg first: `bash scripts/build_win_ffmpeg.sh`.
+- Install with `pip install --no-build-isolation .` when the runtime numpy is 2.x.
+  `pyproject.toml` pins `numpy<2.0` for isolated builds, so an isolated build
+  produces an extension that cannot be imported next to numpy 2.x.
+- `CXX` selects the compiler (default `g++`), `MINGW_BIN` the directory the mingw
+  runtime dlls are copied from (default `C:\msys64\mingw64\bin`).
